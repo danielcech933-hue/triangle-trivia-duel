@@ -1,9 +1,12 @@
-export type Seat = "A" | "B" | "C";
+export type Seat = "A" | "B" | "C" | "D" | "E" | "F";
 export type Cell = Seat | "X" | null;
-export const SEATS: Seat[] = ["A", "B", "C"];
+export const SEATS: Seat[] = ["A", "B", "C", "D", "E", "F"];
 
-/** 2 players: 7 rows (28 cells). 3 players: 10 rows (55 cells), roughly double the area. */
-export const rowsFor = (players: number) => (players >= 3 ? 10 : 7);
+/** Each additional player roughly doubles the available board area. */
+export const rowsFor = (players: number) => {
+  const rowsByPlayers: Record<number, number> = { 2: 7, 3: 10, 4: 14, 5: 20, 6: 28 };
+  return rowsByPlayers[Math.max(2, Math.min(6, Math.floor(players))) ] ?? 7;
+};
 export const cellCount = (rows: number) => (rows * (rows + 1)) / 2;
 export const rowsOf = (cells: number) => Math.round((Math.sqrt(8 * cells + 1) - 1) / 2);
 /** Back-compat defaults for the classic 2-player board. */
