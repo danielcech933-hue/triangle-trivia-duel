@@ -13,7 +13,7 @@ export const Route = createFileRoute("/online/$code")({
   head: ({ params }) => ({
     meta: [
       { title: "Místnost " + params.code + " — AZ Duel" },
-      { name: "description", content: "Připoj se do online AZ kvízu pro dva nebo tři hráče." },
+      { name: "description", content: "Připoj se do online AZ kvízu pro dva až šest hráčů." },
       { property: "og:title", content: "Pozvánka do AZ Duelu (" + params.code + ")" },
       { property: "og:description", content: "Klikni a hraj se mnou AZ kvíz online." },
       { property: "og:type", content: "website" },
@@ -24,10 +24,11 @@ export const Route = createFileRoute("/online/$code")({
 });
 
 type Presence = { name: string; role: "host" | "guest"; at: number };
-type RoomSettings = { cat: CategoryId; players: 2 | 3; difficulty: Difficulty };
+type PlayerCount = 2 | 3 | 4 | 5 | 6;
+type RoomSettings = { cat: CategoryId; players: PlayerCount; difficulty: Difficulty };
 type Peer = { id: string; p: Presence };
 type Roster = Record<string, Seat>;
-const GUEST_SEATS: Seat[] = ["B", "C"];
+const GUEST_SEATS: Seat[] = SEATS.slice(1);
 
 function OnlineRoom() {
   const { code } = Route.useParams();
@@ -62,7 +63,7 @@ function OnlineRoom() {
         if (parsed.cat && CATEGORIES.some((c) => c.id === parsed.cat)) {
           settings = {
             cat: parsed.cat,
-            players: parsed.players === 3 ? 3 : 2,
+            players: ([2, 3, 4, 5, 6].includes(Number(parsed.players)) ? Number(parsed.players) : 2) as PlayerCount,
             difficulty: DIFFICULTIES.some((d) => d.id === parsed.difficulty) ? parsed.difficulty! : "mix",
           };
         }
@@ -78,7 +79,7 @@ function OnlineRoom() {
     meRef.current = me;
     setIsHost(host);
     if (host) {
-      const names = { A: name, B: "Čeká se…", C: "Čeká se…" };
+      const names = Object.fromEntries(SEATS.map((seat, index) => [seat, index === 0 ? name : "Čeká se…"])) as Record<Seat, string>;
       const game = createGame(settings!.cat, names, true, {
         players: settings!.players,
         difficulty: settings!.difficulty,
@@ -122,7 +123,8 @@ function OnlineRoom() {
         ch.send({ type: "broadcast", event: "roster", payload: nextRoster });
 
         if (current.phase === "lobby") {
-          const names = { ...current.names, B: "Čeká se…", C: "Čeká se…" };
+          const names = { ...current.names } as Record<Seat, string>;
+          for (const seat of current.seats.slice(1)) names[seat] = "Čeká se…";
           for (const peer of guests) {
             const seat = nextRoster[peer.id];
             if (seat) names[seat] = peer.p.name;
