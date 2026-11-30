@@ -2,20 +2,21 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CATEGORIES, DIFFICULTIES, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
 
-type OnlineSearch = { cat: CategoryId; players: 2 | 3; difficulty: Difficulty };
+type PlayerCount = 2 | 3 | 4 | 5 | 6;
+type OnlineSearch = { cat: CategoryId; players: PlayerCount; difficulty: Difficulty };
 
 export const Route = createFileRoute("/online/")({
   validateSearch: (s: Record<string, unknown>): OnlineSearch => ({
     cat: CATEGORIES.some((c) => c.id === s["cat"]) ? (s["cat"] as CategoryId) : "mix",
-    players: s["players"] === 3 ? 3 : 2,
+    players: ([2, 3, 4, 5, 6].includes(Number(s["players"])) ? Number(s["players"]) : 2) as PlayerCount,
     difficulty: DIFFICULTIES.some((d) => d.id === s["difficulty"]) ? (s["difficulty"] as Difficulty) : "mix",
   }),
   head: () => ({
     meta: [
       { title: "Online místnost — AZ Duel" },
-      { name: "description", content: "Založ online místnost AZ kvízu pro dva nebo tři hráče a pošli kód nebo odkaz." },
+      { name: "description", content: "Založ online místnost AZ kvízu pro dva až šest hráčů a pošli kód nebo odkaz." },
       { property: "og:title", content: "Online místnost — AZ Duel" },
-      { property: "og:description", content: "Online AZ kvíz pro 2 až 3 hráče." },
+      { property: "og:description", content: "Online AZ kvíz pro 2 až 6 hráčů." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
