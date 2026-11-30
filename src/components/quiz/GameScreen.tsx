@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Seat } from "@/lib/quiz/board";
 import { ANSWER_SECONDS, STEAL_SECONDS, other, type Action, type GameState } from "@/lib/quiz/engine";
-import { CATEGORIES, DIFFICULTIES } from "@/lib/quiz/questions";
+import { categoryOption, DIFFICULTIES, type CategoryId } from "@/lib/quiz/questions";
 import { SEAT_BORDER, SEAT_LABEL, SEAT_TEXT } from "./seat";
 import { sfx } from "@/lib/quiz/sfx";
 import { cn } from "@/lib/utils";
@@ -60,8 +60,8 @@ export function GameScreen({ state, mySeats, dispatch, canRematch }: Props) {
   const [text, setText] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const prevSeq = useRef(state.seq);
-  const cat = CATEGORIES.find((c) => c.id === state.category);
-  const questionCategory = state.question ? CATEGORIES.find((c) => c.id === state.question?.cat) : undefined;
+  const cat = categoryOption(state.category);
+  const questionCategory = state.question ? categoryOption(state.question.cat) : undefined;
   const myAnswerTurn = state.phase === "question" && mySeats.includes(state.answering);
 
   useEffect(() => {
@@ -115,7 +115,7 @@ export function GameScreen({ state, mySeats, dispatch, canRematch }: Props) {
               <div className="flex items-center gap-4">
                 <div className="hex flex h-16 w-14 shrink-0 items-center justify-center bg-primary font-display text-3xl font-bold text-primary-foreground">{state.question.letter}</div>
                 <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Pole {state.cellIdx! + 1} · {state.players >= 3 ? (state.attempt === "black" ? "Náhradní otázka" : "Otázka pro hráče na tahu") : state.attempt === "black" ? "Souboj o černé pole" : state.attempt === "steal" ? "Šance pro soupeře" : "Otázka"}{questionCategory ? " · " + questionCategory.name : ""}{state.question.diff === "hard" ? " · těžká" : " · lehká"}
+                  Pole {state.cellIdx! + 1} · {state.players >= 3 ? (state.attempt === "black" ? "Náhradní otázka" : "Otázka pro hráče na tahu") : state.attempt === "black" ? "Souboj o černé pole" : state.attempt === "steal" ? "Šance pro soupeře" : "Otázka"}{questionCategory ? " · " + questionCategory.name : ""}{state.question.diff === "hard" ? " · těžká" : state.question.diff === "medium" ? " · střední" : " · lehká"}
                   <div className={cn("mt-1 font-display text-base normal-case tracking-normal", seatColor(state.answering))}>Odpovídá {state.names[state.answering]}</div>
                 </div>
               </div>
@@ -160,6 +160,21 @@ export function GameScreen({ state, mySeats, dispatch, canRematch }: Props) {
                 </tbody>
               </table>
               <p className="text-xs text-muted-foreground">{state.rounds} kol · černých polí {state.cells.filter((c) => c === "X").length}</p>
+              {Object.keys(state.categoryStats ?? {}).length > 0 && (
+                <div className="mx-auto max-w-md rounded-xl border border-border bg-background/40 p-3 text-left">
+                  <div className="mb-2 font-display text-sm font-bold uppercase tracking-wider">Úspěšnost podle kategorií</div>
+                  <div className="space-y-2">
+                    {Object.entries(state.categoryStats ?? {}).sort((a, b) => (b[1]?.asked ?? 0) - (a[1]?.asked ?? 0)).map(([id, stat]) => {
+                      const option = categoryOption(id as CategoryId);
+                      const percent = stat?.asked ? Math.round((stat.correct / stat.asked) * 100) : 0;
+                      return <div key={id} className="flex items-center justify-between gap-3 text-sm">
+                        <span className="min-w-0 truncate">{option?.icon} {option?.name ?? id}</span>
+                        <span className="shrink-0 font-display font-bold tabular-nums">{stat?.correct ?? 0}/{stat?.asked ?? 0} · {percent}%</span>
+                      </div>;
+                    })}
+                  </div>
+                </div>
+              )}
               <div className="flex justify-center gap-2">
                 {canRematch && <button onClick={() => dispatch({ type: "RESET" })} className="rounded-lg bg-primary px-4 py-2 font-display font-bold text-primary-foreground">Odveta</button>}
                 <Link to="/" className="rounded-lg border border-border px-4 py-2 font-display">Menu</Link>
