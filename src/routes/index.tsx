@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { CATEGORIES, DIFFICULTIES, QUESTIONS, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
+import { CATEGORIES, CATEGORY_OPTIONS, DIFFICULTIES, PACKS, QUESTIONS, questionCountFor, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
 import { cn } from "@/lib/utils";
 import { createBeerRoom } from "@/lib/quiz/beer-api";
 
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [cat, setCat] = useState<CategoryId>("mix");
+  const [categoryView, setCategoryView] = useState<"categories" | "packs">("categories");
   const [players, setPlayers] = useState<2 | 3 | 4 | 5 | 6>(2);
   const [difficulty, setDifficulty] = useState<Difficulty>("mix");
   const [nickname, setNickname] = useState("Chmelák");
@@ -57,14 +58,19 @@ function Index() {
       </p>
 
       <h2 className="mt-10 font-display text-sm uppercase tracking-widest text-muted-foreground">1 · Kategorie</h2>
+      <div className="mt-3 flex gap-2">
+        <button onClick={() => setCategoryView("categories")} className={cn("rounded-lg px-4 py-2 text-sm font-bold", categoryView === "categories" ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground")}>Jednotlivé žánry</button>
+        <button onClick={() => setCategoryView("packs")} className={cn("rounded-lg px-4 py-2 text-sm font-bold", categoryView === "packs" ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground")}>Tematické balíčky</button>
+      </div>
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-        {CATEGORIES.map((c) => (
+        {(categoryView === "categories" ? CATEGORY_OPTIONS.filter((option) => option.id === "mix" || CATEGORIES.some((c) => c.id === option.id)) : PACKS).map((c) => (
           <button key={c.id} onClick={() => setCat(c.id)}
             className={cn("rounded-xl border bg-card/70 p-4 text-left transition-all hover:border-primary",
               cat === c.id ? "border-primary ring-2 ring-primary/40" : "border-border")}>
             <div className="text-2xl">{c.icon}</div>
             <div className="mt-1 font-display font-bold">{c.name}</div>
             <div className="text-xs text-muted-foreground">{c.desc}</div>
+            <div className="mt-2 text-[11px] text-primary">{questionCountFor(c.id as CategoryId).toLocaleString("cs-CZ")} otázek</div>
           </button>
         ))}
       </div>
@@ -85,7 +91,7 @@ function Index() {
       </div>
 
       <h2 className="mt-7 font-display text-sm uppercase tracking-widest text-muted-foreground">3 · Obtížnost</h2>
-      <div className="mt-3 grid grid-cols-3 gap-3">
+      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
         {DIFFICULTIES.map((d) => (
           <button key={d.id} onClick={() => setDifficulty(d.id)}
             className={cn("rounded-xl border p-3 text-left transition-all", difficulty === d.id ? "border-primary ring-2 ring-primary/40 bg-card" : "border-border bg-card/50")}>
