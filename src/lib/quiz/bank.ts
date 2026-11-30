@@ -1,5 +1,7 @@
-// Generated question bank (easy + hard, CZ + SK answers). Data lives in bank.json to keep typechecking fast.
-import raw from "./bank.json";
-import type { BaseCategory } from "./questions";
+// Compactly combine the original reviewed questions with the expanded category bank.
+import base from "./bank.json";
+import expanded from "./expanded-bank.json";
+import type { BaseCategory, QDiff } from "./questions";
 
-export const BANK = raw as unknown as { c: BaseCategory; d: "easy" | "hard"; q: string; a: string[] }[];
+type BankItem = { c: BaseCategory; d: QDiff; q: string; a: string[] };
+export const BANK = [...base, ...expanded] as unknown as BankItem[];
