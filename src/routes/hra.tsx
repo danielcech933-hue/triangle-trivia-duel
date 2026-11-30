@@ -6,21 +6,22 @@ import { aiAnswer, aiPick } from "@/lib/quiz/ai";
 import { createGame, reduce, type Action } from "@/lib/quiz/engine";
 import { CATEGORIES, DIFFICULTIES, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
 
-type Search = { mode: "local" | "ai"; cat: CategoryId; players: 2 | 3; difficulty: Difficulty };
+type PlayerCount = 2 | 3 | 4 | 5 | 6;
+type Search = { mode: "local" | "ai"; cat: CategoryId; players: PlayerCount; difficulty: Difficulty };
 
 export const Route = createFileRoute("/hra")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     mode: s["mode"] === "ai" ? "ai" : "local",
     cat: CATEGORIES.some((c) => c.id === s["cat"]) ? (s["cat"] as CategoryId) : "mix",
-    players: s["players"] === 3 ? 3 : 2,
+    players: ([2, 3, 4, 5, 6].includes(Number(s["players"])) ? Number(s["players"]) : 2) as PlayerCount,
     difficulty: DIFFICULTIES.some((d) => d.id === s["difficulty"]) ? (s["difficulty"] as Difficulty) : "mix",
   }),
   head: () => ({
     meta: [
       { title: "Hra — AZ Duel" },
-      { name: "description", content: "AZ kvíz pro dva nebo tři hráče u jednoho displeje nebo proti AI." },
+      { name: "description", content: "AZ kvíz pro dva až šest hráčů u jednoho displeje nebo proti AI." },
       { property: "og:title", content: "Hra — AZ Duel" },
-      { property: "og:description", content: "Lokální AZ kvíz pro dva nebo tři hráče a trénink proti AI." },
+      { property: "og:description", content: "Lokální AZ kvíz pro dva až šest hráčů a trénink proti AI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -33,7 +34,7 @@ function LocalGame() {
   const actualPlayers = mode === "ai" ? 2 : players;
   const [state, setState] = useState(() => createGame(
     cat,
-    mode === "ai" ? { A: "Ty", B: "AI Robot" } : { A: "Hráč 1", B: "Hráč 2", C: "Hráč 3" },
+    mode === "ai" ? { A: "Ty", B: "AI Robot" } : { A: "Hráč 1", B: "Hráč 2", C: "Hráč 3", D: "Hráč 4", E: "Hráč 5", F: "Hráč 6" },
     false,
     { players: actualPlayers, difficulty },
   ));
