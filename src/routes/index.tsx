@@ -7,9 +7,9 @@ import { createBeerRoom } from "@/lib/quiz/beer-api";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AZ Duel — AZ kvíz pro 2 až 3 hráče" },
-      { name: "description", content: "AZ kvíz pro dva nebo tři hráče. Online místnosti, lokální hra a trénink proti AI." },
-      { property: "og:title", content: "AZ Duel — AZ kvíz pro 2 až 3 hráče" },
+      { title: "AZ Duel — AZ kvíz pro 2 až 6 hráčů" },
+      { name: "description", content: "AZ kvíz pro dva až šest hráčů. Online místnosti, lokální hra a trénink proti AI." },
+      { property: "og:title", content: "AZ Duel — AZ kvíz pro 2 až 6 hráčů" },
       { property: "og:description", content: "Trojúhelníková herní deska, online místnosti i hra u jednoho displeje." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [cat, setCat] = useState<CategoryId>("mix");
-  const [players, setPlayers] = useState<2 | 3>(2);
+  const [players, setPlayers] = useState<2 | 3 | 4 | 5 | 6>(2);
   const [difficulty, setDifficulty] = useState<Difficulty>("mix");
   const [nickname, setNickname] = useState("Chmelák");
   const [beerCreating, setBeerCreating] = useState(false);
@@ -52,7 +52,7 @@ function Index() {
         AZ<span className="text-primary">DUEL</span>
       </h1>
       <p className="mt-3 max-w-xl text-muted-foreground">
-        Kvízová pyramida pro dva nebo tři hráče. Deska má 28 polí ve dvojici a 55 polí při hře ve třech.
+        Kvízová pyramida pro 2 až 6 hráčů. Velikost desky roste podle počtu hráčů.
         V databázi je aktuálně {QUESTIONS.length.toLocaleString("cs-CZ")} otázek.
       </p>
 
@@ -70,17 +70,18 @@ function Index() {
       </div>
 
       <h2 className="mt-10 font-display text-sm uppercase tracking-widest text-muted-foreground">2 · Počet hráčů</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <button onClick={() => setPlayers(2)}
-          className={cn("rounded-xl border p-4 text-left transition-all", players === 2 ? "border-primary ring-2 ring-primary/40 bg-card" : "border-border bg-card/50")}>
-          <div className="font-display text-xl font-bold">2 hráči</div>
-          <div className="text-sm text-muted-foreground">Klasická pyramida · 28 polí</div>
-        </button>
-        <button onClick={() => setPlayers(3)}
-          className={cn("rounded-xl border p-4 text-left transition-all", players === 3 ? "border-primary ring-2 ring-primary/40 bg-card" : "border-border bg-card/50")}>
-          <div className="font-display text-xl font-bold">3 hráči</div>
-          <div className="text-sm text-muted-foreground">Velká pyramida · 55 polí</div>
-        </button>
+      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
+        {([2, 3, 4, 5, 6] as const).map((count, index) => {
+          const rows = [7, 10, 14, 20, 28][index]!;
+          const cells = (rows * (rows + 1)) / 2;
+          return (
+            <button key={count} onClick={() => setPlayers(count)}
+              className={cn("rounded-xl border p-4 text-left transition-all", players === count ? "border-primary ring-2 ring-primary/40 bg-card" : "border-border bg-card/50")}>
+              <div className="font-display text-xl font-bold">{count} hráči</div>
+              <div className="text-sm text-muted-foreground">Pyramida · {cells} polí</div>
+            </button>
+          );
+        })}
       </div>
 
       <h2 className="mt-7 font-display text-sm uppercase tracking-widest text-muted-foreground">3 · Obtížnost</h2>
@@ -114,7 +115,7 @@ function Index() {
         </button>
         <Link to="/online" search={{ cat, players, difficulty }} className="rounded-xl border border-player-a/60 bg-card/70 p-5 hover:glow-a">
           <div className="font-display text-xl font-bold text-player-a">Online místnost</div>
-          <div className="text-sm text-muted-foreground">Hrajte přes kód nebo odkaz. Online funguje pro 2 i 3 hráče.</div>
+          <div className="text-sm text-muted-foreground">Hrajte přes kód nebo odkaz. Online pro 2 až 6 hráčů.</div>
         </Link>
         <Link to="/hra" search={{ mode: "local", cat, players, difficulty }} className="rounded-xl border border-player-b/60 bg-card/70 p-5 hover:glow-b">
           <div className="font-display text-xl font-bold text-player-b">U jednoho displeje</div>
@@ -131,8 +132,8 @@ function Index() {
         <summary className="cursor-pointer font-display text-foreground">Pravidla</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Hráč na tahu vybere pole. Zobrazí se otázka a počáteční písmeno odpovědi.</li>
-          <li>Správná odpověď obarví pole jeho barvou. Při chybě dostanou šanci další hráči v pořadí.</li>
-          <li>Když všichni odpoví špatně, pole zčerná. Černé pole lze později znovu vyzvat.</li>
+          <li>Správná odpověď obarví pole jeho barvou. Ve hře pro dva může soupeř odpověď ukrást.</li>
+          <li>Od tří do šesti hráčů odpovídá jen hráč, který vybral pole. Při chybě nebo timeoutu pole zčerná a pokračuje další hráč.</li>
           <li>Odpovědi se píšou. Diakritika, velká písmena a drobné překlepy nevadí.</li>
           <li>Vyhrává hráč, který propojí svou barvou všechny tři strany trojúhelníku.</li>
         </ul>
