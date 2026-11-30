@@ -74,16 +74,6 @@ export function createGame(category: CategoryId, names: Partial<Record<Seat, str
   };
 }
 
-function questionKey(q: Question): string {
-  const normalized = q.q
-    .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-  return "question:" + normalized;
-}
-
 const DRAW_POOLS = new Map<string, Question[]>();
 function cachedPool(category: CategoryId, difficulty: Difficulty): Question[] {
   const key = category + "|" + difficulty;
