@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { cellCount, findWin, idx, rowsFor, type Cell } from "@/lib/quiz/board";
 import { createGame, reduce } from "@/lib/quiz/engine";
-import { CATEGORIES, PACKS, poolFor } from "@/lib/quiz/questions";
+import { CATEGORIES, PACKS, QUESTIONS, poolFor, shortenAnswer } from "@/lib/quiz/questions";
 import { isCorrect } from "@/lib/quiz/validate";
 
 describe("answer validation", () => {
   it("ignores diacritics, case and spaces", () => expect(isCorrect("  zELEZNY ", ["Železný"])).toBe(true));
   it("tolerates a small typo", () => expect(isCorrect("Schwarzeneger", ["Schwarzenegger"])).toBe(true));
   it("accepts a surname alone", () => expect(isCorrect("djokovic", ["Novak Djoković"])).toBe(true));
+  it("rejects answers longer than two words", () => expect(isCorrect("New Zealand and Australia", ["New Zealand"])).toBe(false));
+  it("shortens a long answer to at most two words", () => {
+    expect(shortenAnswer("cenný papír představující podíl ve společnosti", "Co označuje pojem akcie?").split(/\s+/)).toHaveLength(2);
+  });
   it("rejects a wrong answer", () => expect(isCorrect("Praha", ["Paříž"])).toBe(false));
 });
 
@@ -81,7 +85,7 @@ describe("expanded question bank", () => {
     for (const question of QUESTIONS) {
       expect(question.answers.length, question.q).toBeGreaterThan(0);
       for (const answer of question.answers) {
-        expect(answer.trim().split(/\\s+/).filter(Boolean).length, question.q + " -> " + answer).toBeLessThanOrEqual(2);
+        expect(answer.trim().split(/\s+/).filter(Boolean).length, question.q + " -> " + answer).toBeLessThanOrEqual(2);
       }
     }
   });
