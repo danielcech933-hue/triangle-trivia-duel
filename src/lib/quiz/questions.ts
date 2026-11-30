@@ -751,7 +751,16 @@ export function deduplicateQuestions(input: Question[]): Question[] {
   return result;
 }
 
-export const QUESTIONS: Question[] = deduplicateQuestions([...LEGACY, ...GENERATED, ...CURATED]);
+const DEDUPED_QUESTIONS = deduplicateQuestions([...LEGACY, ...GENERATED, ...CURATED]);
+
+// The two largest legacy genres originally had only easy and hard entries.
+// Move a stable share of easy questions into medium so every genre supports
+// the same three difficulty modes without creating or changing any answers.
+export const QUESTIONS: Question[] = DEDUPED_QUESTIONS.map((question, index) =>
+  (question.cat === "gaming" || question.cat === "svet") && question.diff === "easy" && index % 3 === 0
+    ? { ...question, diff: "medium" }
+    : question,
+);
 
 const PACK_CATEGORY_SET: Record<PackId, BaseCategory[]> = Object.fromEntries(
   PACKS.map((pack) => [pack.id, pack.categories]),
