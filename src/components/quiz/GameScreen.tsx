@@ -125,7 +125,7 @@ export function GameScreen({ state, mySeats, dispatch, canRematch }: Props) {
               {myAnswerTurn ? (
                 <form onSubmit={submit} className="flex gap-2">
                   <input ref={inputRef} value={text} onChange={(e) => {
-                      const next = e.target.value.replace(/\\s+/g, " ").trimStart();
+                      const next = e.target.value.replace(/\s+/g, " ").trimStart();
                       const parts = next.split(" ");
                       setText(parts.length > 2 ? parts.slice(0, 2).join(" ") : e.target.value);
                     }} autoComplete="off"
