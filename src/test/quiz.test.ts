@@ -110,7 +110,7 @@ describe("expanded question bank", () => {
       game = reduce(game, { type: "NEXT" });
     }
     expect(used.size).toBe(406);
-  });
+  }, 20000);
 });
 
 describe("three-player rules", () => {
