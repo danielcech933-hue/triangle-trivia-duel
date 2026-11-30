@@ -77,6 +77,16 @@ describe("two-player rules", () => {
 });
 
 describe("expanded question bank", () => {
+  it("keeps every answer within the two-word limit", () => {
+    for (const question of QUESTIONS) {
+      expect(question.answers.length, question.q).toBeGreaterThan(0);
+      for (const answer of question.answers) {
+        expect(answer.trim().split(/\\s+/).filter(Boolean).length, question.q + " -> " + answer).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
+
   it("provides at least 500 unique questions in every playable category", () => {
     for (const category of CATEGORIES.filter((item) => item.id !== "mix")) {
       const pool = poolFor(category.id, "mix");
