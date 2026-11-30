@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cellCount, findWin, idx, rowsFor, type Cell } from "@/lib/quiz/board";
 import { createGame, reduce } from "@/lib/quiz/engine";
-import { poolFor } from "@/lib/quiz/questions";
+import { CATEGORIES, PACKS, poolFor } from "@/lib/quiz/questions";
 import { isCorrect } from "@/lib/quiz/validate";
 
 describe("answer validation", () => {
@@ -73,6 +73,43 @@ describe("two-player rules", () => {
     s = reduce(s, { type: "PICK", seat: "A", index: 3 });
     s = reduce(s, { type: "ANSWER", seat: "A", text: "zzzz" });
     expect(s.cells[3]).toBe("B");
+  });
+});
+
+describe("expanded question bank", () => {
+  it("provides at least 500 unique questions in every playable category", () => {
+    for (const category of CATEGORIES.filter((item) => item.id !== "mix")) {
+      const pool = poolFor(category.id, "mix");
+      expect(pool.length, category.id).toBeGreaterThanOrEqual(500);
+      expect(new Set(pool.map((question) => question.q)).size, category.id).toBe(pool.length);
+    }
+  });
+
+  it("offers populated themed packs and all three difficulty levels", () => {
+    for (const pack of PACKS) {
+      expect(poolFor(pack.id, "mix").length, pack.id).toBeGreaterThanOrEqual(500);
+    }
+    for (const category of CATEGORIES.filter((item) => item.id !== "mix")) {
+      expect(poolFor(category.id, "easy").length, category.id + " easy").toBeGreaterThan(0);
+      expect(poolFor(category.id, "medium").length, category.id + " medium").toBeGreaterThan(0);
+      expect(poolFor(category.id, "hard").length, category.id + " hard").toBeGreaterThan(0);
+    }
+  });
+
+  it("runs a complete 406-cell six-player game without repeating any question", () => {
+    let game = createGame("mix", {}, false, { players: 6, difficulty: "mix" });
+    const used = new Set<string>();
+    for (let index = 0; index < 406; index++) {
+      game = reduce(game, { type: "PICK", seat: game.turn, index });
+      expect(game.phase).toBe("question");
+      const questionId = game.question!.id;
+      expect(used.has(questionId)).toBe(false);
+      used.add(questionId);
+      game = reduce(game, { type: "ANSWER", seat: game.answering, text: "__not_a_real_answer__" });
+      expect(game.phase).toBe("result");
+      game = reduce(game, { type: "NEXT" });
+    }
+    expect(used.size).toBe(406);
   });
 });
 
