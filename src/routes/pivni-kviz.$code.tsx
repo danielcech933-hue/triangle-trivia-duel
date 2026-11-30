@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { beerRpc, createBeerRoom, getBeerRoom, joinBeerRoom, readBeerCredentials, type BeerCredentials } from "@/lib/quiz/beer-api";
 import { chooseBeerWord, type BeerRoomSnapshot } from "@/lib/quiz/beer";
+import { TvView } from "@/components/beer/TvView";
 
 export const Route = createFileRoute("/pivni-kviz/$code")({
   head: ({ params }) => ({
@@ -27,6 +28,7 @@ function BeerRoom() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [tv, setTv] = useState(false);
   const snapshotRef = useRef<BeerRoomSnapshot | null>(null);
 
   const updateSnapshot = useCallback((value: BeerRoomSnapshot) => {
@@ -247,6 +249,20 @@ function BeerRoom() {
   const closed = game.phase === "closed" || !!snapshot.closed_at;
   const scoreLeader = [...snapshot.players].sort((a, b) => b.score - a.score)[0];
 
+  const enterTv = () => {
+    setTv(true);
+    void document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  const exitTv = () => {
+    setTv(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  };
+
+  if (tv) {
+    return <TvView snapshot={snapshot} inviteUrl={inviteUrl} isHost={isHost} busy={busy}
+      onStart={() => void startNextRound()} onReveal={() => void endRound()} onExit={exitTv} />;
+  }
+
   return <main className="mx-auto max-w-3xl space-y-5 px-4 py-6 md:py-10">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <Link to="/" className="font-display text-xl font-black">🍺 PIVNÍ KVÍZ</Link>
@@ -377,6 +393,16 @@ function BeerRoom() {
           </div>
         </div>
       )}
+    </section>
+
+    <section className="rounded-2xl border border-border bg-card p-5">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-lg font-bold">📺 Hrát na televizi</h2>
+          <p className="text-xs text-muted-foreground">Připoj zařízení k TV (HDMI, Chromecast „Odeslat“, AirPlay nebo zrcadlení obrazovky) a zapni velké zobrazení. Tajné slovo se na TV nikdy neukáže, hádá se z mobilů.</p>
+        </div>
+        <button onClick={enterTv} className="shrink-0 rounded-xl bg-amber-500 px-4 py-3 font-bold text-black">Režim TV</button>
+      </div>
     </section>
 
     {!closed && isHost && (

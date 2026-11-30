@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { createBeerRoom } from "@/lib/quiz/beer-api";
 
-export const Route = createFileRoute("/pivni-kviz")({
+export const Route = createFileRoute("/pivni-kviz/")({
   head: () => ({ meta: [{ title: "Pivní kvíz — AZ Duel" }, { name: "description", content: "Hospodský AZ kvíz pro partu kamarádů." }] }),
   component: BeerEntry,
 });

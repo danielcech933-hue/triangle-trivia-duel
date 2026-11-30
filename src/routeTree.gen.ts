@@ -13,8 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as HraRouteImport } from './routes/hra'
 import { Route as OnlineIndexRouteImport } from './routes/online.index'
 import { Route as OnlineCodeRouteImport } from './routes/online.$code'
-import { Route as BeerIndexRouteImport } from './routes/pivni-kviz'
-import { Route as BeerCodeRouteImport } from './routes/pivni-kviz.$code'
+import { Route as PivniKvizIndexRouteImport } from './routes/pivni-kviz.index'
+import { Route as PivniKvizCodeRouteImport } from './routes/pivni-kviz.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,12 +36,12 @@ const OnlineCodeRoute = OnlineCodeRouteImport.update({
   path: '/online/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BeerIndexRoute = BeerIndexRouteImport.update({
-  id: '/pivni-kviz',
-  path: '/pivni-kviz',
+const PivniKvizIndexRoute = PivniKvizIndexRouteImport.update({
+  id: '/pivni-kviz/',
+  path: '/pivni-kviz/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BeerCodeRoute = BeerCodeRouteImport.update({
+const PivniKvizCodeRoute = PivniKvizCodeRouteImport.update({
   id: '/pivni-kviz/$code',
   path: '/pivni-kviz/$code',
   getParentRoute: () => rootRouteImport,
@@ -51,42 +51,61 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/hra': typeof HraRoute
   '/online/$code': typeof OnlineCodeRoute
+  '/pivni-kviz/$code': typeof PivniKvizCodeRoute
   '/online/': typeof OnlineIndexRoute
-  '/pivni-kviz': typeof BeerIndexRoute
-  '/pivni-kviz/$code': typeof BeerCodeRoute
+  '/pivni-kviz/': typeof PivniKvizIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/hra': typeof HraRoute
   '/online/$code': typeof OnlineCodeRoute
+  '/pivni-kviz/$code': typeof PivniKvizCodeRoute
   '/online': typeof OnlineIndexRoute
-  '/pivni-kviz': typeof BeerIndexRoute
-  '/pivni-kviz/$code': typeof BeerCodeRoute
+  '/pivni-kviz': typeof PivniKvizIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/hra': typeof HraRoute
   '/online/$code': typeof OnlineCodeRoute
+  '/pivni-kviz/$code': typeof PivniKvizCodeRoute
   '/online/': typeof OnlineIndexRoute
-  '/pivni-kviz': typeof BeerIndexRoute
-  '/pivni-kviz/$code': typeof BeerCodeRoute
+  '/pivni-kviz/': typeof PivniKvizIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/hra' | '/online/$code' | '/online/' | '/pivni-kviz' | '/pivni-kviz/$code'
+  fullPaths:
+    | '/'
+    | '/hra'
+    | '/online/$code'
+    | '/pivni-kviz/$code'
+    | '/online/'
+    | '/pivni-kviz/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/hra' | '/online/$code' | '/online' | '/pivni-kviz' | '/pivni-kviz/$code'
-  id: '__root__' | '/' | '/hra' | '/online/$code' | '/online/' | '/pivni-kviz' | '/pivni-kviz/$code'
+  to:
+    | '/'
+    | '/hra'
+    | '/online/$code'
+    | '/pivni-kviz/$code'
+    | '/online'
+    | '/pivni-kviz'
+  id:
+    | '__root__'
+    | '/'
+    | '/hra'
+    | '/online/$code'
+    | '/pivni-kviz/$code'
+    | '/online/'
+    | '/pivni-kviz/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HraRoute: typeof HraRoute
   OnlineCodeRoute: typeof OnlineCodeRoute
+  PivniKvizCodeRoute: typeof PivniKvizCodeRoute
   OnlineIndexRoute: typeof OnlineIndexRoute
-  BeerIndexRoute: typeof BeerIndexRoute
-  BeerCodeRoute: typeof BeerCodeRoute
+  PivniKvizIndexRoute: typeof PivniKvizIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -119,18 +138,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnlineCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pivni-kviz': {
-      id: '/pivni-kviz'
+    '/pivni-kviz/': {
+      id: '/pivni-kviz/'
       path: '/pivni-kviz'
-      fullPath: '/pivni-kviz'
-      preLoaderRoute: typeof BeerIndexRouteImport
+      fullPath: '/pivni-kviz/'
+      preLoaderRoute: typeof PivniKvizIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pivni-kviz/$code': {
       id: '/pivni-kviz/$code'
       path: '/pivni-kviz/$code'
       fullPath: '/pivni-kviz/$code'
-      preLoaderRoute: typeof BeerCodeRouteImport
+      preLoaderRoute: typeof PivniKvizCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -140,9 +159,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HraRoute: HraRoute,
   OnlineCodeRoute: OnlineCodeRoute,
+  PivniKvizCodeRoute: PivniKvizCodeRoute,
   OnlineIndexRoute: OnlineIndexRoute,
-  BeerIndexRoute: BeerIndexRoute,
-  BeerCodeRoute: BeerCodeRoute,
+  PivniKvizIndexRoute: PivniKvizIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -32,3 +32,5 @@ use the editor.
 ## Project rules
 - Quiz game logic lives in pure modules under `src/lib/quiz/` (engine reducer, board graph, validation); UI only dispatches actions — keeps local, AI and online modes on one rule set.
 - Online rooms use a Realtime broadcast/presence channel with the host client as the authoritative reducer; guests only send PICK/ANSWER — no database tables needed for match state.
+- Large question data lives in src/lib/quiz/bank.json, not a TS literal — a huge typed literal fails typecheck (TS2590).
+- Pub quiz TV view (src/components/beer/TvView.tsx) never shows the secret word; it shows only public state.
