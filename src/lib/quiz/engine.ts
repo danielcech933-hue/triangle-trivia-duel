@@ -16,7 +16,7 @@ export interface GameState {
   seq: number;
   category: CategoryId;
   difficulty: Difficulty;
-  players: 2 | 3;
+  players: 2 | 3 | 4 | 5 | 6;
   seats: Seat[];
   names: Record<Seat, string>;
   cells: Cell[];
@@ -48,7 +48,7 @@ export type Action =
   | { type: "RESET" }
   | { type: "NAMES"; names: Record<Seat, string> };
 
-export interface GameOptions { difficulty?: Difficulty; players?: 2 | 3 }
+export interface GameOptions { difficulty?: Difficulty; players?: 2 | 3 | 4 | 5 | 6 }
 export const nextSeat = (seats: Seat[], s: Seat): Seat => seats[(seats.indexOf(s) + 1) % seats.length]!;
 export const other = (s: Seat): Seat => (s === "A" ? "B" : "A");
 const emptyStats = (): SeatStats => ({ correct: 0, wrong: 0, fastest: null });
@@ -58,12 +58,15 @@ export function createGame(category: CategoryId, names: Partial<Record<Seat, str
   const seats = SEATS.slice(0, players);
   return {
     seq: 0, category, difficulty: opts.difficulty ?? "easy", players, seats,
-    names: { A: names.A ?? "Hráč 1", B: names.B ?? "Hráč 2", C: names.C ?? "Hráč 3" },
+    names: {
+      A: names.A ?? "Hráč 1", B: names.B ?? "Hráč 2", C: names.C ?? "Hráč 3",
+      D: names.D ?? "Hráč 4", E: names.E ?? "Hráč 5", F: names.F ?? "Hráč 6",
+    },
     cells: Array<Cell>(cellCount(rowsFor(players))).fill(null),
     turn: "A", phase: lobby ? "lobby" : "pick",
     cellIdx: null, question: null, answering: "A", attempt: "first", tried: [], deadline: 0,
     lastResult: null, resolvedAt: 0, used: [], winner: null, winPath: [],
-    stats: { A: emptyStats(), B: emptyStats(), C: emptyStats() },
+    stats: { A: emptyStats(), B: emptyStats(), C: emptyStats(), D: emptyStats(), E: emptyStats(), F: emptyStats() },
     askedAt: 0, startedAt: Date.now(), rounds: 0,
   };
 }
@@ -150,10 +153,10 @@ export function reduce(s: GameState, a: Action, now = Date.now()): GameState {
       const lastResult = { ok, by, text, attempt: s.attempt, timeout: a.type === "TIMEOUT" };
       const cells = [...s.cells];
       if (!ok) {
-        if (s.players === 3) {
-          // Three-player games are strictly turn-based: only the player who
-          // picked this cell answers. A miss or timeout closes it as black;
-          // NEXT then gives the next player a fresh pick.
+        if (s.players >= 3) {
+          // In three-to-six-player games only the player who picked the cell
+          // answers. A miss or timeout closes it as black; NEXT gives the
+          // following player a fresh pick.
           cells[s.cellIdx] = "X";
         } else {
           const tried = [...s.tried, by];
