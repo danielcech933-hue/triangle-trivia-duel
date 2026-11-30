@@ -40,7 +40,7 @@ function close(input: string, target: string): boolean {
 /** Tolerates diacritics, case, extra spaces and small typos; a surname alone is enough. */
 export function isCorrect(input: string, answers: string[]): boolean {
   const n = normalize(input);
-  if (!n) return false;
+  if (!n || n.split(" ").length > 2) return false;
   return answers.some((ans) => {
     const t = normalize(ans);
     if (close(n, t)) return true;
