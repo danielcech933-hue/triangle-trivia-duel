@@ -84,20 +84,31 @@ function questionKey(q: Question): string {
   return "question:" + normalized;
 }
 
+const DRAW_POOLS = new Map<string, Question[]>();
+function cachedPool(category: CategoryId, difficulty: Difficulty): Question[] {
+  const key = category + "|" + difficulty;
+  let value = DRAW_POOLS.get(key);
+  if (!value) {
+    value = poolFor(category, difficulty);
+    DRAW_POOLS.set(key, value);
+  }
+  return value;
+}
+
 function draw(state: GameState): { q: Question; used: string[] } {
-  const selected = poolFor(state.category, state.difficulty);
-  const sameCategory = poolFor(state.category, "mix");
-  const everything = poolFor("mix", "mix");
-  const fallback = everything.length ? everything : poolFor("gaming", "mix");
+  const selected = cachedPool(state.category, state.difficulty);
+  const sameCategory = cachedPool(state.category, "mix");
+  const everything = cachedPool("mix", "mix");
+  const fallback = everything.length ? everything : cachedPool("gaming", "mix");
   const usedSet = new Set(state.used);
 
   // Preserve the chosen category and difficulty while they still have unused
   // questions. When that smaller pool runs out, continue with the rest of the
   // category, then the whole bank instead of restarting a depleted pool.
-  const pools = [selected, sameCategory, fallback];
+  const pools = [...new Set([selected, sameCategory, fallback])];
   let available: Question[] = [];
   for (const pool of pools) {
-    const next = pool.filter((q) => !usedSet.has(q.id) && !usedSet.has(questionKey(q)));
+    const next = pool.filter((q) => !usedSet.has(q.id));
     if (next.length > 0) {
       available = next;
       break;
@@ -110,7 +121,7 @@ function draw(state: GameState): { q: Question; used: string[] } {
 
   const q = available[Math.floor(Math.random() * available.length)];
   if (!q) throw new Error("Databáze otázek je prázdná.");
-  return { q, used: [...state.used, q.id, questionKey(q)] };
+  return { q, used: [...state.used, q.id] };
 }
 
 export function reduce(s: GameState, a: Action, now = Date.now()): GameState {
