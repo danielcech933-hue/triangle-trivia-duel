@@ -14,13 +14,141 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      beer_players: {
+        Row: {
+          display_name: string
+          is_host: boolean
+          joined_at: string
+          last_seen_at: string
+          player_id: string
+          room_code: string
+          score: number
+          token_hash: string
+        }
+        Insert: {
+          display_name: string
+          is_host?: boolean
+          joined_at?: string
+          last_seen_at?: string
+          player_id: string
+          room_code: string
+          score?: number
+          token_hash: string
+        }
+        Update: {
+          display_name?: string
+          is_host?: boolean
+          joined_at?: string
+          last_seen_at?: string
+          player_id?: string
+          room_code?: string
+          score?: number
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beer_players_room_code_fkey"
+            columns: ["room_code"]
+            isOneToOne: false
+            referencedRelation: "beer_rooms"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      beer_rooms: {
+        Row: {
+          closed_at: string | null
+          code: string
+          created_at: string
+          expires_at: string
+          game_state: Json
+          host_token_hash: string
+          revision: number
+          updated_at: string
+        }
+        Insert: {
+          closed_at?: string | null
+          code: string
+          created_at?: string
+          expires_at?: string
+          game_state?: Json
+          host_token_hash: string
+          revision?: number
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          code?: string
+          created_at?: string
+          expires_at?: string
+          game_state?: Json
+          host_token_hash?: string
+          revision?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      beer_begin_guessing: {
+        Args: { p_code: string; p_player_id: string; p_token: string }
+        Returns: Json
+      }
+      beer_close_room: {
+        Args: { p_code: string; p_player_id: string; p_token: string }
+        Returns: Json
+      }
+      beer_create_room: {
+        Args: {
+          p_code: string
+          p_nickname: string
+          p_player_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      beer_end_round: {
+        Args: { p_code: string; p_player_id: string; p_token: string }
+        Returns: Json
+      }
+      beer_get_room: {
+        Args: { p_code: string; p_player_id: string; p_token: string }
+        Returns: Json
+      }
+      beer_join_room: {
+        Args: {
+          p_code: string
+          p_nickname: string
+          p_player_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      beer_start_round: {
+        Args: {
+          p_answers: Json
+          p_code: string
+          p_describer_id: string
+          p_player_id: string
+          p_reset_used?: boolean
+          p_token: string
+          p_word: string
+          p_word_id: string
+        }
+        Returns: Json
+      }
+      beer_submit_guess: {
+        Args: {
+          p_code: string
+          p_guess: string
+          p_player_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
