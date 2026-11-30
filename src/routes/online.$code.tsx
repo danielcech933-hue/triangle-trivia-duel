@@ -124,7 +124,7 @@ function OnlineRoom() {
 
         if (current.phase === "lobby") {
           const names = { ...current.names } as Record<Seat, string>;
-          for (const seat of current.seats.slice(1)) names[seat] = "Čeká se…";
+          for (const seat of current.seats) names[seat] = seat === "A" ? current.names.A : "Čeká se…";
           for (const peer of guests) {
             const seat = nextRoster[peer.id];
             if (seat) names[seat] = peer.p.name;
