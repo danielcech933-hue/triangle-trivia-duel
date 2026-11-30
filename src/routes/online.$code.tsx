@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { GameScreen } from "@/components/quiz/GameScreen";
 import { useGameDriver } from "@/components/quiz/useGameDriver";
 import { createGame, publicState, reduce, type Action, type GameState } from "@/lib/quiz/engine";
-import { CATEGORIES, DIFFICULTIES, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
+import { categoryOption, DIFFICULTIES, isCategoryId, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
 import { SEATS, type Seat } from "@/lib/quiz/board";
 import { SEAT_LABEL, SEAT_TEXT } from "@/components/quiz/seat";
 
@@ -60,7 +60,7 @@ function OnlineRoom() {
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as Partial<RoomSettings>;
-        if (parsed.cat && CATEGORIES.some((c) => c.id === parsed.cat)) {
+        if (parsed.cat && isCategoryId(parsed.cat)) {
           settings = {
             cat: parsed.cat,
             players: ([2, 3, 4, 5, 6].includes(Number(parsed.players)) ? Number(parsed.players) : 2) as PlayerCount,
@@ -68,7 +68,7 @@ function OnlineRoom() {
           };
         }
       } catch {
-        if (CATEGORIES.some((c) => c.id === raw)) settings = { cat: raw as CategoryId, players: 2, difficulty: "mix" };
+        if (isCategoryId(raw)) settings = { cat: raw as CategoryId, players: 2, difficulty: "mix" };
       }
     }
 
@@ -215,7 +215,7 @@ function OnlineRoom() {
             {copied ? "Odkaz zkopírován ✓" : "Zkopírovat odkaz pro hráče"}
           </button>
           <p className="mt-3 text-xs text-muted-foreground">
-            {state ? state.players + " hráči · " + (CATEGORIES.find((c) => c.id === state.category)?.name ?? "Mix") + " · " + (DIFFICULTIES.find((d) => d.id === state.difficulty)?.name ?? "") : "Načítám nastavení místnosti…"}
+            {state ? state.players + " hráči · " + (categoryOption(state.category)?.name ?? "Mix") + " · " + (DIFFICULTIES.find((d) => d.id === state.difficulty)?.name ?? "") : "Načítám nastavení místnosti…"}
           </p>
         </div>
 
