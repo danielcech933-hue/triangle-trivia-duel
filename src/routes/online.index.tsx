@@ -1,13 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { CATEGORIES, DIFFICULTIES, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
+import { categoryOption, DIFFICULTIES, isCategoryId, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
 
 type PlayerCount = 2 | 3 | 4 | 5 | 6;
 type OnlineSearch = { cat: CategoryId; players: PlayerCount; difficulty: Difficulty };
 
 export const Route = createFileRoute("/online/")({
   validateSearch: (s: Record<string, unknown>): OnlineSearch => ({
-    cat: CATEGORIES.some((c) => c.id === s["cat"]) ? (s["cat"] as CategoryId) : "mix",
+    cat: isCategoryId(s["cat"]) ? (s["cat"] as CategoryId) : "mix",
     players: ([2, 3, 4, 5, 6].includes(Number(s["players"])) ? Number(s["players"]) : 2) as PlayerCount,
     difficulty: DIFFICULTIES.some((d) => d.id === s["difficulty"]) ? (s["difficulty"] as Difficulty) : "mix",
   }),
@@ -30,7 +30,7 @@ function OnlineLobby() {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   useEffect(() => setName(localStorage.getItem("az:name") ?? ""), []);
-  const catName = CATEGORIES.find((c) => c.id === cat)?.name;
+  const catName = categoryOption(cat)?.name;
   const difficultyName = DIFFICULTIES.find((d) => d.id === difficulty)?.name;
 
   const create = () => {
