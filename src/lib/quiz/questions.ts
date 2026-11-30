@@ -751,7 +751,71 @@ export function deduplicateQuestions(input: Question[]): Question[] {
   return result;
 }
 
-const DEDUPED_QUESTIONS = deduplicateQuestions([...LEGACY, ...GENERATED, ...CURATED]);
+const ANSWER_STOPWORDS = new Set([
+  "a", "i", "či", "nebo", "the", "of", "at", "in", "on", "and", "to", "for",
+  "ve", "v", "na", "z", "ze", "do", "od", "pro", "při", "pod", "nad", "se",
+  "s", "u", "za", "by", "o", "k", "ke", "po", "před", "přes", "který", "která",
+  "které", "je", "jsou", "byl", "byla", "bylo", "jako", "jakožto",
+]);
+function wordCount(value: string): number {
+  return value.trim().split(/\\s+/).filter(Boolean).length;
+}
+
+/** Keep every accepted answer short enough to say in at most two words. */
+export function shortenAnswer(answer: string, prompt: string): string {
+  const clean = answer.replace(/\\s+/g, " ").trim().replace(/^[,;:]+|[,;:]+$/g, "");
+  if (!clean || wordCount(clean) <= 2) return clean;
+  const question = prompt.toLocaleLowerCase("cs-CZ");
+  const normalized = clean.toLocaleLowerCase("cs-CZ");
+  const countryAliases: Record<string, string> = {
+    "spojené arabské emiráty": "SAE",
+    "spojené státy americké": "USA",
+    "papua nová guinea": "Papua",
+    "střední a jižní amerika": "Jižní Amerika",
+    "bosna a hercegovina": "Bosna Hercegovina",
+    "trinidad a tobago": "Trinidad Tobago",
+    "antigua a barbuda": "Antigua Barbuda",
+  };
+  if (countryAliases[normalized]) return countryAliases[normalized]!;
+  const isPeriod = /roce|století|období|kdy působil|kdy vznikl|kdy vyšel/.test(question);
+  if (isPeriod) {
+    if (/př\\.?\\s*n\\.?\\s*l\\.?/i.test(clean)) return "Starověk";
+    const year = clean.match(/\\b(?:1[0-9]{3}|20[0-9]{2}|[0-9]{3,4})(?:[–-][0-9]{3,4})?\\b/);
+    if (year) return year[0];
+    const century = clean.match(/\\b\\d+\\.\\s*století\\b/i);
+    if (century) return century[0];
+    const decade = clean.match(/\\b\\d{4}\\.\\s*léta\\b/i);
+    if (decade) return decade[0];
+  }
+  const chunks = clean.split(/\\s+(?:a|či|nebo|and)\\s+|[,;]\\s*/i).map(x => x.trim()).filter(Boolean);
+  if (/zem[iěě]|měst[ěe]|kontinent|oblast[iě]|pocház|kde se nachází|kde leží/.test(question)) {
+    const place = chunks[0] ?? clean;
+    return place.split(/\\s+/).slice(0, 2).join(" ");
+  }
+  if (/kdo |kdo$|který autor|která autorka|který spisovatel|který režisér|který skladatel|který vědec|který politik|kdo vytvořil|kdo napsal|kdo režíroval|kdo složil|kdo je autorem/.test(question)) {
+    const person = chunks[0] ?? clean;
+    const tokens = person.split(/\\s+/).filter(Boolean);
+    return tokens.length > 2 ? tokens[tokens.length - 1]!.replace(/[.,]$/, "") : tokens.join(" ");
+  }
+  if (/hlavní postav|která postav|který hrdina|jak se jmenuje/.test(question)) {
+    return (chunks[0] ?? clean).split(/\\s+/).slice(0, 2).join(" ");
+  }
+  if (/film|seriál|album|skladb|román|kniha|dílo|příběh|památk|stavb|model|značk/.test(question)) {
+    const title = clean.replace(/^(the|a|an)\\s+/i, "");
+    const tokens = title.split(/\\s+/).filter(x => !ANSWER_STOPWORDS.has(x.toLocaleLowerCase("cs-CZ")));
+    return tokens.slice(0, 2).join(" ") || tokens[0] || clean.split(/\\s+/).slice(0, 2).join(" ");
+  }
+  const firstChunk = chunks.find(x => wordCount(x) <= 2);
+  if (firstChunk) return firstChunk;
+  const tokens = clean.split(/\\s+/).filter(x => !ANSWER_STOPWORDS.has(x.toLocaleLowerCase("cs-CZ")));
+  return tokens.slice(0, 2).join(" ");
+}
+
+const DEDUPED_QUESTIONS = deduplicateQuestions([...LEGACY, ...GENERATED, ...CURATED])
+  .map((question) => {
+    const answers = [...new Set(question.answers.map((answer) => shortenAnswer(answer, question.q)).filter(Boolean))];
+    return { ...question, answers, letter: letterOf(answers[0] ?? question.letter) };
+  });
 
 // The two largest legacy genres originally had only easy and hard entries.
 // Move a stable share of easy questions into medium so every genre supports
