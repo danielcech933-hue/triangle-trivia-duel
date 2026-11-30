@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findWin, idx, type Cell } from "@/lib/quiz/board";
+import { cellCount, findWin, idx, rowsFor, type Cell } from "@/lib/quiz/board";
 import { createGame, reduce } from "@/lib/quiz/engine";
 import { poolFor } from "@/lib/quiz/questions";
 import { isCorrect } from "@/lib/quiz/validate";
@@ -26,6 +26,35 @@ describe("pyramid win", () => {
     const cells: Cell[] = Array(55).fill(null);
     for (let c = 0; c < 10; c++) cells[idx(9, c)] = "C";
     expect(findWin(cells, "C")).not.toBeNull();
+  });
+});
+
+describe("expanded player counts", () => {
+  it("uses the requested board sizes from two through six players", () => {
+    const expected = new Map([[2, 28], [3, 55], [4, 105], [5, 210], [6, 406]]);
+    for (const [players, cells] of expected) {
+      expect(cellCount(rowsFor(players))).toBe(cells);
+      const game = createGame("mix", {}, false, { players: players as 2 | 3 | 4 | 5 | 6 });
+      expect(game.seats).toHaveLength(players);
+      expect(game.cells).toHaveLength(cells);
+    }
+  });
+
+  it("lets all six players take turns and closes a missed cell as black", () => {
+    let game = createGame("mix", {}, false, { players: 6 });
+    expect(game.seats).toEqual(["A", "B", "C", "D", "E", "F"]);
+    for (let round = 0; round < 6; round++) {
+      const current = game.turn;
+      game = reduce(game, { type: "PICK", seat: current, index: round });
+      expect(game.answering).toBe(current);
+      const other = current === "A" ? "B" : "A";
+      expect(reduce(game, { type: "ANSWER", seat: other, text: "wrong" })).toBe(game);
+      game = reduce(game, { type: "ANSWER", seat: current, text: "__wrong_answer__" });
+      expect(game.phase).toBe("result");
+      expect(game.cells[round]).toBe("X");
+      game = reduce(game, { type: "NEXT" });
+    }
+    expect(game.turn).toBe("A");
   });
 });
 
