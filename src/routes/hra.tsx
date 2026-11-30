@@ -4,7 +4,7 @@ import { GameScreen } from "@/components/quiz/GameScreen";
 import { useGameDriver } from "@/components/quiz/useGameDriver";
 import { aiAnswer, aiPick } from "@/lib/quiz/ai";
 import { createGame, reduce, type Action } from "@/lib/quiz/engine";
-import { CATEGORIES, DIFFICULTIES, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
+import { DIFFICULTIES, isCategoryId, type CategoryId, type Difficulty } from "@/lib/quiz/questions";
 
 type PlayerCount = 2 | 3 | 4 | 5 | 6;
 type Search = { mode: "local" | "ai"; cat: CategoryId; players: PlayerCount; difficulty: Difficulty };
@@ -12,7 +12,7 @@ type Search = { mode: "local" | "ai"; cat: CategoryId; players: PlayerCount; dif
 export const Route = createFileRoute("/hra")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     mode: s["mode"] === "ai" ? "ai" : "local",
-    cat: CATEGORIES.some((c) => c.id === s["cat"]) ? (s["cat"] as CategoryId) : "mix",
+    cat: isCategoryId(s["cat"]) ? (s["cat"] as CategoryId) : "mix",
     players: ([2, 3, 4, 5, 6].includes(Number(s["players"])) ? Number(s["players"]) : 2) as PlayerCount,
     difficulty: DIFFICULTIES.some((d) => d.id === s["difficulty"]) ? (s["difficulty"] as Difficulty) : "mix",
   }),
