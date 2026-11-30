@@ -1,5 +1,5 @@
 import { cellCount, findWin, rowsFor, SEATS, type Cell, type Seat } from "./board";
-import { poolFor, type CategoryId, type Difficulty, type Question, type QDiff } from "./questions";
+import { poolFor, type BaseCategory, type CategoryId, type Difficulty, type Question, type QDiff } from "./questions";
 import { isCorrect } from "./validate";
 
 export const ANSWER_SECONDS = 30;
@@ -11,6 +11,7 @@ export type Phase = "lobby" | "pick" | "question" | "result" | "over";
 
 export interface PublicQuestion { id: string; cat: Question["cat"]; q: string; letter: string; answers: string[]; diff: QDiff }
 export interface SeatStats { correct: number; wrong: number; fastest: number | null }
+export interface CategoryStats { asked: number; correct: number }
 
 export interface GameState {
   seq: number;
@@ -34,6 +35,7 @@ export interface GameState {
   winner: Seat | null;
   winPath: number[];
   stats: Record<Seat, SeatStats>;
+  categoryStats: Partial<Record<BaseCategory, CategoryStats>>;
   askedAt: number;
   startedAt: number;
   rounds: number;
@@ -67,6 +69,7 @@ export function createGame(category: CategoryId, names: Partial<Record<Seat, str
     cellIdx: null, question: null, answering: "A", attempt: "first", tried: [], deadline: 0,
     lastResult: null, resolvedAt: 0, used: [], winner: null, winPath: [],
     stats: { A: emptyStats(), B: emptyStats(), C: emptyStats(), D: emptyStats(), E: emptyStats(), F: emptyStats() },
+    categoryStats: {},
     askedAt: 0, startedAt: Date.now(), rounds: 0,
   };
 }
@@ -101,16 +104,13 @@ function draw(state: GameState): { q: Question; used: string[] } {
     }
   }
 
-  // A complete bank cycle is the only situation in which reuse is unavoidable.
-  let used = state.used;
-  if (available.length === 0) {
-    available = fallback;
-    used = [];
-  }
+  // Never reset the used-question ledger during a game: a full bank should
+  // cover even the largest 406-cell board without repeating a prompt.
+  if (available.length === 0) throw new Error("Došly otázky bez opakování. Zvol jinou kategorii nebo ukonči partii.");
 
   const q = available[Math.floor(Math.random() * available.length)];
   if (!q) throw new Error("Databáze otázek je prázdná.");
-  return { q, used: [...used, q.id, questionKey(q)] };
+  return { q, used: [...state.used, q.id, questionKey(q)] };
 }
 
 export function reduce(s: GameState, a: Action, now = Date.now()): GameState {
@@ -170,10 +170,16 @@ export function reduce(s: GameState, a: Action, now = Date.now()): GameState {
           }
         }
       } else cells[s.cellIdx] = by;
+      const categoryStats = { ...s.categoryStats };
+      const previousCategoryStats = categoryStats[s.question.cat] ?? { asked: 0, correct: 0 };
+      categoryStats[s.question.cat] = {
+        asked: previousCategoryStats.asked + 1,
+        correct: previousCategoryStats.correct + (ok ? 1 : 0),
+      };
       let winner: Seat | null = null;
       let winPath: number[] = [];
       for (const seat of s.seats) { const w = findWin(cells, seat); if (w) { winner = seat; winPath = w; break; } }
-      return n({ stats, lastResult, cells, phase: "result", resolvedAt: now, winner, winPath, rounds: s.rounds + 1 });
+      return n({ stats, categoryStats, lastResult, cells, phase: "result", resolvedAt: now, winner, winPath, rounds: s.rounds + 1 });
     }
     case "NEXT": {
       if (s.phase !== "result") return s;
