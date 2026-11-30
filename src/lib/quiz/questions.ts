@@ -1,30 +1,62 @@
 import { BANK } from "./bank";
 
-export type BaseCategory = "gaming" | "svet" | "sport" | "serialy" | "filmy" | "hudba" | "historie" | "veda" | "literatura" | "jidlo" | "burza";
-export type CategoryId = BaseCategory | "mix";
-export type QDiff = "easy" | "hard";
+export type BaseCategory =
+  | "gaming" | "svet" | "sport" | "serialy" | "filmy" | "hudba" | "historie"
+  | "veda" | "literatura" | "jidlo" | "burza" | "auta" | "politika"
+  | "cestovani" | "krimi" | "fantasy" | "technologie" | "zvirata"
+  | "anime" | "architektura" | "jazyk" | "komiksy" | "celebrity";
+export type PackId = "pack-popkultura" | "pack-svet-a-historie" | "pack-sport-a-motory"
+  | "pack-veda-a-technologie" | "pack-kultura-a-zivot" | "pack-penize-a-byznys";
+export type CategoryId = BaseCategory | PackId | "mix";
+export type QDiff = "easy" | "medium" | "hard";
 export type Difficulty = QDiff | "mix";
 export interface Question { id: string; cat: BaseCategory; q: string; answers: string[]; letter: string; diff: QDiff }
 
-export const CATEGORIES: { id: CategoryId; name: string; desc: string; icon: string }[] = [
-  { id: "gaming", name: "Herní věci", desc: "Videohry, konzole, postavy, esport", icon: "🎮" },
-  { id: "svet", name: "Ze světa", desc: "Zeměpis, státy, města, zajímavosti", icon: "🌍" },
-  { id: "sport", name: "Sport", desc: "Fotbal, hokej, tenis, olympiáda, legendy", icon: "🏆" },
+export const CATEGORIES: { id: BaseCategory | "mix"; name: string; desc: string; icon: string }[] = [
+  { id: "gaming", name: "Gaming", desc: "Videohry, konzole, postavy a esport", icon: "🎮" },
+  { id: "svet", name: "Svět a zeměpis", desc: "Státy, města, příroda a rekordy", icon: "🌍" },
+  { id: "sport", name: "Sport", desc: "Fotbal, hokej, tenis, olympiáda a legendy", icon: "🏆" },
   { id: "serialy", name: "Seriály", desc: "České, slovenské i světové seriály", icon: "📺" },
-  { id: "filmy", name: "Filmy", desc: "Filmy, režiséři, herci, hlášky", icon: "🎬" },
-  { id: "hudba", name: "Hudba", desc: "Kapely, hity, skladatelé, nástroje", icon: "🎵" },
-  { id: "historie", name: "Historie a mytologie", desc: "Panovníci, války, bohové a báje", icon: "📜" },
-  { id: "veda", name: "Věda a technika", desc: "Fyzika, chemie, vesmír, vynálezy, příroda", icon: "🔬" },
-  { id: "literatura", name: "Literatura a umění", desc: "Knihy, spisovatelé, malíři, divadlo", icon: "📚" },
-  { id: "jidlo", name: "Jídlo a životní styl", desc: "Kuchyně, nápoje, suroviny, speciality", icon: "🍕" },
-  { id: "burza", name: "Burza a investování", desc: "Akcie, burzy, indexy, investování a ekonomika", icon: "📈" },
+  { id: "filmy", name: "Filmy", desc: "Filmy, režiséři, herci a kultovní scény", icon: "🎬" },
+  { id: "hudba", name: "Hudba", desc: "Kapely, hity, interpreti a nástroje", icon: "🎵" },
+  { id: "historie", name: "Historie", desc: "Panovníci, války, osobnosti a mytologie", icon: "📜" },
+  { id: "veda", name: "Věda", desc: "Fyzika, chemie, vesmír a příroda", icon: "🔬" },
+  { id: "literatura", name: "Knihy a umění", desc: "Autoři, romány, výtvarné umění a divadlo", icon: "📚" },
+  { id: "jidlo", name: "Jídlo a pití", desc: "Kuchyně, suroviny, nápoje a speciality", icon: "🍕" },
+  { id: "burza", name: "Peníze a burza", desc: "Akcie, indexy, investování a ekonomika", icon: "📈" },
+  { id: "auta", name: "Auta a motory", desc: "Automobilky, modely, závody a technika", icon: "🏎️" },
+  { id: "politika", name: "Politika a státy", desc: "Dějiny politiky, instituce a diplomacie", icon: "🏛️" },
+  { id: "cestovani", name: "Cestování", desc: "Památky, města, přírodní divy a destinace", icon: "🧭" },
+  { id: "krimi", name: "Krimi a detektivky", desc: "Detektivové, případy, žánr a kriminalistika", icon: "🕵️" },
+  { id: "fantasy", name: "Fantasy a sci-fi", desc: "Fantastické světy, postavy a mytologie", icon: "🐉" },
+  { id: "technologie", name: "Technologie", desc: "Vynálezy, počítače, internet a budoucnost", icon: "💻" },
+  { id: "zvirata", name: "Zvířata a příroda", desc: "Druhy, prostředí, ekologie a biologie", icon: "🦊" },
+  { id: "anime", name: "Anime a manga", desc: "Japonská animace, manga a postavy", icon: "🌸" },
+  { id: "architektura", name: "Architektura", desc: "Stavby, architekti a stavební styly", icon: "🏰" },
+  { id: "jazyk", name: "Jazyk a slova", desc: "Čeština, světové jazyky a pravopis", icon: "🔤" },
+  { id: "komiksy", name: "Komiksy", desc: "Superhrdinové, vydavatelé a komiksové světy", icon: "💥" },
+  { id: "celebrity", name: "Celebrity", desc: "Herci, tvůrci, známé osobnosti a ocenění", icon: "⭐" },
   { id: "mix", name: "Vše dohromady", desc: "Velký mix všech témat", icon: "🌀" },
 ];
 
+export const PACKS: { id: PackId; name: string; desc: string; icon: string; categories: BaseCategory[] }[] = [
+  { id: "pack-popkultura", name: "Popkultura", desc: "Gaming, filmy, seriály, hudba, anime a komiksy", icon: "🍿", categories: ["gaming", "filmy", "serialy", "hudba", "anime", "komiksy", "celebrity", "fantasy"] },
+  { id: "pack-svet-a-historie", name: "Svět a historie", desc: "Zeměpis, cestování, dějiny, politika a architektura", icon: "🌐", categories: ["svet", "cestovani", "historie", "politika", "architektura"] },
+  { id: "pack-sport-a-motory", name: "Sport a motory", desc: "Sportovní legendy, auta, závody a technologie", icon: "🏁", categories: ["sport", "auta", "technologie"] },
+  { id: "pack-veda-a-technologie", name: "Věda a technologie", desc: "Věda, zvířata, technika, vesmír a příroda", icon: "🧪", categories: ["veda", "technologie", "zvirata"] },
+  { id: "pack-kultura-a-zivot", name: "Kultura a život", desc: "Knihy, jídlo, jazyk, krimi, filmy a umění", icon: "🎭", categories: ["literatura", "jidlo", "jazyk", "krimi", "filmy", "fantasy"] },
+  { id: "pack-penize-a-byznys", name: "Peníze a byznys", desc: "Burza, investování, ekonomika a podnikání", icon: "💼", categories: ["burza", "politika", "technologie"] },
+];
+
+export const CATEGORY_OPTIONS = [...CATEGORIES.filter((c) => c.id !== "mix"), ...PACKS, CATEGORIES.find((c) => c.id === "mix")!];
+export const isCategoryId = (value: unknown): value is CategoryId =>
+  typeof value === "string" && CATEGORY_OPTIONS.some((option) => option.id === value);
+
 export const DIFFICULTIES: { id: Difficulty; name: string; desc: string }[] = [
-  { id: "easy", name: "Lehká", desc: "Všeobecně známé věci" },
+  { id: "easy", name: "Lehká", desc: "Základní všeobecné znalosti" },
+  { id: "medium", name: "Střední", desc: "Pro ty, kteří už něco vědí" },
   { id: "hard", name: "Těžká", desc: "Pro znalce a fajnšmekry" },
-  { id: "mix", name: "Mix", desc: "Lehké i těžké otázky" },
+  { id: "mix", name: "Mix", desc: "Všechny obtížnosti dohromady" },
 ];
 
 // Format: "Otázka|Odpověď|Alternativa|..." — písmeno = první písmeno první odpovědi.
@@ -673,8 +705,77 @@ const CURATED: Question[] = EXTRA.map((item, i) => ({
   diff: item.diff,
 }));
 
-export const QUESTIONS: Question[] = [...LEGACY, ...GENERATED, ...CURATED];
+const STOPWORDS = new Set([
+  "jak", "jaka", "jake", "jaky", "jakeho", "jakeho", "jaky", "kdo", "co", "kde", "kdy",
+  "ktery", "ktera", "ktere", "ktereho", "kterou", "kterem", "ktery", "se", "je", "jsou",
+  "byl", "byla", "bylo", "ma", "maji", "do", "od", "za", "z", "ze", "na", "v", "ve",
+  "a", "i", "nebo", "pro", "pri", "po", "pod", "nad", "mezi", "jmenuje", "nazýva", "nazývá",
+  "oznacuje", "oznacovan", "slouzi", "patri", "spojen", "spojena", "spojeny", "hlavni",
+]);
+const normalizeText = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const tokens = (value: string) => new Set(normalizeText(value).split(" ").filter((word) => word.length > 2 && !STOPWORDS.has(word)));
+function questionSimilarity(a: string, b: string): number {
+  const aa = tokens(a), bb = tokens(b);
+  if (!aa.size || !bb.size) return 0;
+  let common = 0;
+  for (const word of aa) if (bb.has(word)) common++;
+  return common / (aa.size + bb.size - common);
+}
+
+/** Remove exact prompts and obvious paraphrases that ask the same fact. */
+export function deduplicateQuestions(input: Question[]): Question[] {
+  const result: Question[] = [];
+  const exact = new Set<string>();
+  const byAnswer = new Map<string, Question[]>();
+  for (const question of input) {
+    const prompt = normalizeText(question.q);
+    if (!prompt || exact.has(prompt)) continue;
+    const answers = [...new Set(question.answers.map(normalizeText).filter(Boolean))];
+    let duplicate = false;
+    for (const answer of answers) {
+      for (const previous of byAnswer.get(answer) ?? []) {
+        if (questionSimilarity(question.q, previous.q) >= 0.82) { duplicate = true; break; }
+      }
+      if (duplicate) break;
+    }
+    if (duplicate) continue;
+    exact.add(prompt);
+    result.push(question);
+    for (const answer of answers) {
+      const bucket = byAnswer.get(answer) ?? [];
+      bucket.push(question);
+      byAnswer.set(answer, bucket);
+    }
+  }
+  return result;
+}
+
+export const QUESTIONS: Question[] = deduplicateQuestions([...LEGACY, ...GENERATED, ...CURATED]);
+
+const PACK_CATEGORY_SET: Record<PackId, BaseCategory[]> = Object.fromEntries(
+  PACKS.map((pack) => [pack.id, pack.categories]),
+) as Record<PackId, BaseCategory[]>;
+
+export function categoriesFor(cat: CategoryId): BaseCategory[] {
+  if (cat === "mix") return CATEGORIES.filter((item) => item.id !== "mix").map((item) => item.id as BaseCategory);
+  return cat in PACK_CATEGORY_SET ? PACK_CATEGORY_SET[cat as PackId] : [cat as BaseCategory];
+}
 
 export function poolFor(cat: CategoryId, diff: Difficulty = "mix"): Question[] {
-  return QUESTIONS.filter((q) => (cat === "mix" || q.cat === cat) && (diff === "mix" || q.diff === diff));
+  const included = new Set(categoriesFor(cat));
+  return QUESTIONS.filter((q) => included.has(q.cat) && (diff === "mix" || q.diff === diff));
 }
+
+export function questionCountFor(cat: CategoryId, diff: Difficulty = "mix"): number {
+  return poolFor(cat, diff).length;
+}
+
+export function categoryOption(cat: CategoryId) {
+  return CATEGORY_OPTIONS.find((option) => option.id === cat);
+}
+
+export const QUESTION_COUNTS: Record<BaseCategory, number> = Object.fromEntries(
+  CATEGORIES.filter((c) => c.id !== "mix").map((c) => [c.id, QUESTIONS.filter((q) => q.cat === c.id).length]),
+) as Record<BaseCategory, number>;
+
