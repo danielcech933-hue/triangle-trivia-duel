@@ -1,4 +1,5 @@
 import { BANK } from "./bank";
+import { answerAliases, clearPrompt } from "./quality";
 
 export type BaseCategory =
   | "gaming" | "svet" | "sport" | "serialy" | "filmy" | "hudba" | "historie"
@@ -811,9 +812,16 @@ export function shortenAnswer(answer: string, prompt: string): string {
   return tokens.slice(0, 2).join(" ");
 }
 
-const DEDUPED_QUESTIONS = deduplicateQuestions([...LEGACY, ...GENERATED, ...CURATED])
+const REVIEWED_QUESTIONS = [...LEGACY, ...GENERATED, ...CURATED].flatMap((question) => {
+  const q = clearPrompt(question.q, question.answers);
+  return q ? [{ ...question, q }] : [];
+});
+
+const DEDUPED_QUESTIONS = deduplicateQuestions(REVIEWED_QUESTIONS)
   .map((question) => {
-    const answers = [...new Set(question.answers.map((answer) => shortenAnswer(answer, question.q)).filter(Boolean))];
+    const answers = [...new Set(question.answers.flatMap((answer) => [
+      shortenAnswer(answer, question.q), ...answerAliases(answer, question.q, question.cat),
+    ]).filter(Boolean))];
     return { ...question, answers, letter: letterOf(answers[0] ?? question.letter) };
   });
 

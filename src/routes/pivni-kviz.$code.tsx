@@ -9,6 +9,10 @@ export const Route = createFileRoute("/pivni-kviz/$code")({
     meta: [
       { title: "Pivní kvíz " + params.code + " — AZ Duel" },
       { name: "description", content: "Jedna hospodská partie, náhodná slova z AZ kvízu a body pro nejrychlejší." },
+      { property: "og:title", content: "Pivní kvíz " + params.code + " — AZ Duel" },
+      { property: "og:description", content: "Jedna hospodská partie, náhodná slova z AZ kvízu a body pro nejrychlejší." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: BeerRoom,

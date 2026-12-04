@@ -3,7 +3,14 @@ import { useEffect, useState } from "react";
 import { createBeerRoom } from "@/lib/quiz/beer-api";
 
 export const Route = createFileRoute("/pivni-kviz/")({
-  head: () => ({ meta: [{ title: "Pivní kvíz — AZ Duel" }, { name: "description", content: "Hospodský AZ kvíz pro partu kamarádů." }] }),
+  head: () => ({ meta: [
+    { title: "Pivní kvíz — AZ Duel" },
+    { name: "description", content: "Hospodský AZ kvíz pro partu kamarádů." },
+    { property: "og:title", content: "Pivní kvíz — AZ Duel" },
+    { property: "og:description", content: "Hospodský AZ kvíz pro partu kamarádů." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: BeerEntry,
 });
 

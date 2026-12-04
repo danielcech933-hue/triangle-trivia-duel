@@ -34,3 +34,4 @@ use the editor.
 - Online rooms use a Realtime broadcast/presence channel with the host client as the authoritative reducer; guests only send PICK/ANSWER — no database tables needed for match state.
 - Large question data lives in src/lib/quiz/bank.json, not a TS literal — a huge typed literal fails typecheck (TS2590).
 - Pub quiz TV view (src/components/beer/TvView.tsx) never shows the secret word; it shows only public state.
+- Question quality and explicit animal aliases are applied centrally in `src/lib/quiz/quality.ts` before exposing the playable bank; never accept arbitrary first words or substrings, which admit unrelated answers.
