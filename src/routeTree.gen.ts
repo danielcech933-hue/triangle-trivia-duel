@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HraRouteImport } from './routes/hra'
+import { Route as NaLovuIndexRouteImport } from './routes/na-lovu.index'
+import { Route as NaLovuHraRouteImport } from './routes/na-lovu.hra'
 import { Route as OnlineIndexRouteImport } from './routes/online.index'
 import { Route as OnlineCodeRouteImport } from './routes/online.$code'
 import { Route as PivniKvizIndexRouteImport } from './routes/pivni-kviz.index'
@@ -24,6 +26,16 @@ const IndexRoute = IndexRouteImport.update({
 const HraRoute = HraRouteImport.update({
   id: '/hra',
   path: '/hra',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NaLovuIndexRoute = NaLovuIndexRouteImport.update({
+  id: '/na-lovu/',
+  path: '/na-lovu/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NaLovuHraRoute = NaLovuHraRouteImport.update({
+  id: '/na-lovu/hra',
+  path: '/na-lovu/hra',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnlineIndexRoute = OnlineIndexRouteImport.update({
@@ -50,16 +62,20 @@ const PivniKvizCodeRoute = PivniKvizCodeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/hra': typeof HraRoute
+  '/na-lovu/hra': typeof NaLovuHraRoute
   '/online/$code': typeof OnlineCodeRoute
   '/pivni-kviz/$code': typeof PivniKvizCodeRoute
+  '/na-lovu/': typeof NaLovuIndexRoute
   '/online/': typeof OnlineIndexRoute
   '/pivni-kviz/': typeof PivniKvizIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/hra': typeof HraRoute
+  '/na-lovu/hra': typeof NaLovuHraRoute
   '/online/$code': typeof OnlineCodeRoute
   '/pivni-kviz/$code': typeof PivniKvizCodeRoute
+  '/na-lovu': typeof NaLovuIndexRoute
   '/online': typeof OnlineIndexRoute
   '/pivni-kviz': typeof PivniKvizIndexRoute
 }
@@ -67,8 +83,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/hra': typeof HraRoute
+  '/na-lovu/hra': typeof NaLovuHraRoute
   '/online/$code': typeof OnlineCodeRoute
   '/pivni-kviz/$code': typeof PivniKvizCodeRoute
+  '/na-lovu/': typeof NaLovuIndexRoute
   '/online/': typeof OnlineIndexRoute
   '/pivni-kviz/': typeof PivniKvizIndexRoute
 }
@@ -77,24 +95,30 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/hra'
+    | '/na-lovu/hra'
     | '/online/$code'
     | '/pivni-kviz/$code'
+    | '/na-lovu/'
     | '/online/'
     | '/pivni-kviz/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/hra'
+    | '/na-lovu/hra'
     | '/online/$code'
     | '/pivni-kviz/$code'
+    | '/na-lovu'
     | '/online'
     | '/pivni-kviz'
   id:
     | '__root__'
     | '/'
     | '/hra'
+    | '/na-lovu/hra'
     | '/online/$code'
     | '/pivni-kviz/$code'
+    | '/na-lovu/'
     | '/online/'
     | '/pivni-kviz/'
   fileRoutesById: FileRoutesById
@@ -102,8 +126,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HraRoute: typeof HraRoute
+  NaLovuHraRoute: typeof NaLovuHraRoute
   OnlineCodeRoute: typeof OnlineCodeRoute
   PivniKvizCodeRoute: typeof PivniKvizCodeRoute
+  NaLovuIndexRoute: typeof NaLovuIndexRoute
   OnlineIndexRoute: typeof OnlineIndexRoute
   PivniKvizIndexRoute: typeof PivniKvizIndexRoute
 }
@@ -122,6 +148,20 @@ declare module '@tanstack/react-router' {
       path: '/hra'
       fullPath: '/hra'
       preLoaderRoute: typeof HraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/na-lovu/': {
+      id: '/na-lovu/'
+      path: '/na-lovu'
+      fullPath: '/na-lovu/'
+      preLoaderRoute: typeof NaLovuIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/na-lovu/hra': {
+      id: '/na-lovu/hra'
+      path: '/na-lovu/hra'
+      fullPath: '/na-lovu/hra'
+      preLoaderRoute: typeof NaLovuHraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/online/': {
@@ -158,8 +198,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HraRoute: HraRoute,
+  NaLovuHraRoute: NaLovuHraRoute,
   OnlineCodeRoute: OnlineCodeRoute,
   PivniKvizCodeRoute: PivniKvizCodeRoute,
+  NaLovuIndexRoute: NaLovuIndexRoute,
   OnlineIndexRoute: OnlineIndexRoute,
   PivniKvizIndexRoute: PivniKvizIndexRoute,
 }
