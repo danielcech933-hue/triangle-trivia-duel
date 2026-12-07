@@ -35,3 +35,5 @@ use the editor.
 - Large question data lives in src/lib/quiz/bank.json, not a TS literal — a huge typed literal fails typecheck (TS2590).
 - Pub quiz TV view (src/components/beer/TvView.tsx) never shows the secret word; it shows only public state.
 - Question quality and explicit animal aliases are applied centrally in `src/lib/quiz/quality.ts` before exposing the playable bank; never accept arbitrary first words or substrings, which admit unrelated answers.
+- Na lovu (chase) rules live in the pure reducer `src/lib/chase/engine.ts`; A/B/C options are built from the existing quiz bank (2 wrong options = answers of other questions in the same category) — no paid generation needed.
+- Online chase rooms reuse the host-authoritative broadcast pattern; `publicChase` hides the correct option and the opponent's pick until the reveal.
