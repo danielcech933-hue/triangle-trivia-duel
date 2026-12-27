@@ -31,11 +31,22 @@ export class Room {
       return new Response("Invalid client id", { status: 400 });
     }
 
+    // The first client to create the room becomes its host. The assignment is
+    // stored in the Durable Object so a reconnecting host keeps its role and
+    // guests cannot promote themselves by changing client-side presence data.
+    let hostClientId = await this.state.storage.get("hostClientId");
+    if (!hostClientId) {
+      hostClientId = clientId;
+      await this.state.storage.put("hostClientId", hostClientId);
+    }
+    const role = clientId === hostClientId ? "host" : "guest";
+
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.state.acceptWebSocket(server);
-    server.serializeAttachment({ clientId, presence: null });
-    this.sessions.set(server, { clientId, presence: null });
+    const session = { clientId, role, presence: null };
+    server.serializeAttachment(session);
+    this.sessions.set(server, session);
 
     server.send(JSON.stringify({ type: "status", status: "SUBSCRIBED" }));
     server.send(JSON.stringify({ type: "presence", event: "sync", state: this.presenceState() }));
@@ -55,11 +66,10 @@ export class Room {
     if (message.type === "track") {
       const presence = message.presence;
       if (!presence || typeof presence !== "object" ||
-          !["host", "guest"].includes(presence.role) ||
           typeof presence.name !== "string" || presence.name.length > 24) return;
       session.presence = {
         name: presence.name,
-        role: presence.role,
+        role: session.role,
         at: Number.isFinite(presence.at) ? presence.at : Date.now(),
       };
       socket.serializeAttachment(session);
