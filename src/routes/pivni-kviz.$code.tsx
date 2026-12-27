@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { shareUrl } from "@/lib/share-link";
 import { beerRpc, createBeerRoom, getBeerRoom, joinBeerRoom, readBeerCredentials, type BeerCredentials } from "@/lib/quiz/beer-api";
 import { chooseBeerWord, type BeerRoomSnapshot } from "@/lib/quiz/beer";
 import { TvView } from "@/components/beer/TvView";
@@ -105,7 +106,7 @@ function BeerRoom() {
   const isDescriber = !!credentials && game?.describer_id === credentials.playerId;
   const inviteUrl = useMemo(() => {
     if (typeof window === "undefined") return "";
-    return window.location.origin + "/pivni-kviz/" + code;
+    return shareUrl("/pivni-kviz/" + code);
   }, [code]);
 
   const join = async (event: FormEvent) => {

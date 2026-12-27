@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { shareUrl } from "@/lib/share-link";
 import { ChaseScreen } from "@/components/chase/ChaseScreen";
 import { useChaseTicker } from "@/components/chase/useChaseTicker";
 import { createChase, publicChase, reduceChase, roleOf, type ChaseAction, type ChaseSeat, type ChaseState } from "@/lib/chase/engine";
@@ -113,7 +114,7 @@ function ChaseRoom() {
   const dispatch = isHost ? hostDispatch : guestDispatch;
 
   if (!st || st.phase === "lobby") {
-    const link = typeof window !== "undefined" ? window.location.href : "";
+    const link = typeof window !== "undefined" ? shareUrl("/na-lovu/" + code) : "";
     return (
       <main className="mx-auto max-w-md space-y-5 px-4 py-12 text-center">
         <Link to="/na-lovu" className="font-display text-xl font-bold">NA <span className="text-destructive">LOVU</span></Link>

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { shareUrl } from "@/lib/share-link";
 import { GameScreen } from "@/components/quiz/GameScreen";
 import { useGameDriver } from "@/components/quiz/useGameDriver";
 import { createGame, publicState, reduce, type Action, type GameState } from "@/lib/quiz/engine";
@@ -203,7 +204,7 @@ function OnlineRoom() {
   const assignedSeat = isHost ? "A" : mySeat;
 
   if (!state || state.phase === "lobby") {
-    const link = typeof window !== "undefined" ? window.location.href : "";
+    const link = typeof window !== "undefined" ? shareUrl("/online/" + code) : "";
     return (
       <main className="mx-auto max-w-md space-y-6 px-4 py-12 text-center">
         <Link to="/" className="font-display text-xl font-bold">AZ<span className="text-primary">DUEL</span></Link>
