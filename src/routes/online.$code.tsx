@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { roomServer as supabase } from "@/lib/online/room-client";
 import { shareUrl } from "@/lib/share-link";
 import { GameScreen } from "@/components/quiz/GameScreen";
 import { useGameDriver } from "@/components/quiz/useGameDriver";
