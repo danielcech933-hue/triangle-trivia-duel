@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { roomServer as supabase } from "@/lib/online/room-client";
 import { shareUrl } from "@/lib/share-link";
 import { GameScreen } from "@/components/quiz/GameScreen";
 import { useGameDriver } from "@/components/quiz/useGameDriver";
@@ -34,6 +33,7 @@ const GUEST_SEATS: Seat[] = SEATS.slice(1);
 function OnlineRoom() {
   const { code } = Route.useParams();
   const [ready, setReady] = useState(false);
+  const [connectionError, setConnectionError] = useState("");
   const [isHost, setIsHost] = useState(false);
   const [state, setState] = useState<GameState | null>(null);
   const [peers, setPeers] = useState<Peer[]>([]);
@@ -41,7 +41,7 @@ function OnlineRoom() {
   const [mySeat, setMySeat] = useState<Seat | null>(null);
   const [copied, setCopied] = useState(false);
   const stateRef = useRef<GameState | null>(null);
-  const chanRef = useRef<RealtimeChannel | null>(null);
+  const chanRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const rosterRef = useRef<Roster>({});
   const meRef = useRef<string>("");
 
@@ -171,7 +171,13 @@ function OnlineRoom() {
     });
 
     ch.subscribe(async (status) => {
-      if (status !== "SUBSCRIBED") return;
+      if (status !== "SUBSCRIBED") {
+        if (status === "CHANNEL_ERROR" || status === "CLOSED") {
+          setConnectionError("Online server není dostupný. Je potřeba nasadit Cloudflare Worker a nastavit VITE_ROOM_SERVER_URL.");
+        }
+        return;
+      }
+      setConnectionError("");
       await ch.track({ name, role: host ? "host" : "guest", at: Date.now() } satisfies Presence);
       if (!host) ch.send({ type: "broadcast", event: "hello", payload: {} });
       setReady(true);
@@ -230,7 +236,7 @@ function OnlineRoom() {
           })}
         </div>
 
-        {!ready && <p className="text-sm text-muted-foreground">Připojuji…</p>}
+        {connectionError ? <p role="alert" className="text-sm text-destructive">{connectionError}</p> : !ready && <p className="text-sm text-muted-foreground">Připojuji…</p>}
         {isHost ? (
           <button disabled={!state || !allGuestsOnline} onClick={() => hostDispatch({ type: "START" })}
             className="w-full rounded-lg bg-primary py-3 font-display text-lg font-bold text-primary-foreground disabled:opacity-40">
