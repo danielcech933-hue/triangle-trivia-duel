@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RealtimeChannel } from "@supabase/supabase-js";
 import { roomServer as supabase } from "@/lib/online/room-client";
 import { shareUrl } from "@/lib/share-link";
 import { GameScreen } from "@/components/quiz/GameScreen";
@@ -42,7 +41,7 @@ function OnlineRoom() {
   const [mySeat, setMySeat] = useState<Seat | null>(null);
   const [copied, setCopied] = useState(false);
   const stateRef = useRef<GameState | null>(null);
-  const chanRef = useRef<RealtimeChannel | null>(null);
+  const chanRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const rosterRef = useRef<Roster>({});
   const meRef = useRef<string>("");
 
