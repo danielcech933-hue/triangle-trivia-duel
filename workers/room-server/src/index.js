@@ -19,7 +19,6 @@ export class Room {
   constructor(state) {
     this.state = state;
     this.sessions = new Map();
-    this.state.acceptWebSocket?.();
   }
 
   async fetch(request) {
@@ -73,6 +72,10 @@ export class Room {
       if (typeof event !== "string" || !/^[a-z][a-z0-9_-]{0,31}$/.test(event)) return;
       // The room is intentionally ephemeral and has no user accounts or message history.
       // Keep individual payloads bounded to prevent accidental oversized broadcasts.
+      if (!session.presence) return;
+      if ((event === "state" || event === "roster") && session.presence.role !== "host") return;
+      if ((event === "action" || event === "hello") && session.presence.role !== "guest") return;
+      if (!["state", "roster", "action", "hello"].includes(event)) return;
       const payload = message.payload ?? null;
       let encoded;
       try { encoded = JSON.stringify(payload); } catch { return; }
